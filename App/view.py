@@ -122,7 +122,40 @@ def option_three(cont):
 
 def option_four(cont):
     # TODO: Imprimir los resultados de la opción 4
-    ...
+    print("\n" + "..." * 10 + " OPCION 4 (BFS) " + "..." * 10)
+    
+    stop1 = input("Ingrese la parada inicial (formato: BusStopCode-ServiceNo): ")
+    stop2 = input("Ingrese la parada destino (formato: BusStopCode-ServiceNo): ")
+    
+    print("Parada inicial: '" + stop1 + "'")
+    print("Parada destino: '" + stop2 + "'")
+    print("\nBuscando ruta con BFS...")
+    
+    path = logic.get_route_between_stops_bfs(cont, stop1, stop2)
+    
+    if path is None:
+        print("No se encontró una ruta entre las paradas especificadas")
+        return
+    
+    print("\nRuta encontrada:")
+    current_bus = None
+    node = path['first']
+    
+    while node is not None:
+        stop_vertex = node['info']
+        bus_stop_code, service_no = stop_vertex.split('-')
+        
+        if current_bus != service_no:
+            if current_bus is not None:
+                print("... Cambiar a bus '" + service_no + "' en la parada '" + bus_stop_code + "' ...")
+            else:
+                print("... Tomar bus '" + service_no + "' desde '" + stop_vertex + "' ...")
+            current_bus = service_no
+        
+        print(bus_stop_code + " -> ", end="")
+        node = node['next']
+    
+    print("LLEGADA")
 
 def option_five(cont):
     # TODO: Imprimir los resultados de la opción 5

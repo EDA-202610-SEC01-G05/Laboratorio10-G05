@@ -34,7 +34,7 @@ from DataStructures.Graph import digraph as G
 from DataStructures.List import array_list as alt 
 from DataStructures.Graph import digraph as G
 from DataStructures.Graph import dfs as dfs
-
+from DataStructures.Graph import bfs as bfs
 from DataStructures.Stack import stack as st
 from DataStructures.Priority_queue import priority_queue as pq
 
@@ -358,7 +358,25 @@ def get_route_between_stops_bfs(analyzer, stop1, stop2):
     Obtener la ruta entre dos parada usando bfs
     """
     # TODO: Obtener la ruta entre dos parada usando bfs
-    ...
+    graph = analyzer['connections']
+
+    search = bfs.bfs(graph, stop1)
+
+    if bfs.has_path_to(search, stop2):
+
+        path = bfs.path_to(search, stop2)
+
+        route = lt.new_list()
+
+        while not st.is_empty(path):
+
+            vertex = st.pop(path)
+
+            lt.add_last(route, vertex)
+
+        return route
+
+    return None
 
 def get_shortest_route_between_stops(analyzer, stop1, stop2):
     """
