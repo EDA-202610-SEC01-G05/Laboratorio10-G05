@@ -159,7 +159,41 @@ def option_four(cont):
 
 def option_five(cont):
     # TODO: Imprimir los resultados de la opción 5
-    ...
+    print("\n" + "..." * 10 + " OPCION 5 (DIJKSTRA) " + "..." * 10)
+    
+    stop1 = input("Ingrese la parada inicial (formato: BusStopCode-ServiceNo): ")
+    stop2 = input("Ingrese la parada destino (formato: BusStopCode-ServiceNo): ")
+    
+    print("Parada inicial: '" + stop1 + "'")
+    print("Parada destino: '" + stop2 + "'")
+    print("\nCalculando ruta mínima con Dijkstra...")
+    
+    path, distance = logic.get_shortest_route_between_stops(cont, stop1, stop2)
+    
+    if path is None:
+        print("No se encontró una ruta entre las paradas especificadas")
+        return
+    
+    print("\nRuta mínima encontrada (Distancia total: " + str(distance) + "):")
+    current_bus = None
+    node = path['first']
+    
+    while node is not None:
+        stop_vertex = node['info']
+        bus_stop_code, service_no = stop_vertex.split('-')
+        
+        if current_bus != service_no:
+            if current_bus is not None:
+                print("... Cambiar a bus '" + service_no + "' en la parada '" + bus_stop_code + "' ...")
+            else:
+                print("... Tomar bus '" + service_no + "' desde '" + stop_vertex + "' ...")
+            current_bus = service_no
+        
+        print(bus_stop_code + " -> ", end="")
+        node = node['next']
+    
+    print("LLEGADA")
+    print("Distancia total recorrida: " + str(distance))
 
 def option_six(cont):
     # (Opcional) TODO: Imprimir los resultados de la opción 6
