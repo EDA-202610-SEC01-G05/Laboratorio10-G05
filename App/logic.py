@@ -31,6 +31,12 @@
 from DataStructures.List import single_linked_list as lt
 from DataStructures.Map import map_linear_probing as m
 from DataStructures.Graph import digraph as G
+from DataStructures.List import array_list as alt 
+from DataStructures.Graph import digraph as G
+from DataStructures.Graph import dfs as dfs
+
+from DataStructures.Stack import stack as st
+from DataStructures.Priority_queue import priority_queue as pq
 
 import csv
 import time
@@ -254,14 +260,98 @@ def get_most_concurrent_stops(analyzer):
     Obtiene las 5 paradas más concurridas
     """
     # TODO: Obtener las 5 paradas más concurridas, es decir, con más arcos salientes
-    ...
+    vertices = G.vertices(analyzer['connections'])
+
+    stops_degree_dict = {}
+
+    for i in range(1, alt.size(vertices) + 1):
+
+        vertex = alt.get_element(vertices, i)
+
+        bus_stop_code = vertex.split('-')[0]
+
+        degree = G.degree(analyzer['connections'], vertex)
+
+        if bus_stop_code in stops_degree_dict:
+            stops_degree_dict[bus_stop_code] += degree
+        else:
+            stops_degree_dict[bus_stop_code] = degree
+
+    stops_list = []
+
+    for key in stops_degree_dict:
+        stops_list.append((key, stops_degree_dict[key]))
+
+    # ordenamiento manual
+    size = len(stops_list)
+
+    for i in range(size):
+
+        max_pos = i
+
+        for j in range(i + 1, size):
+
+            if stops_list[j][1] > stops_list[max_pos][1]:
+                max_pos = j
+
+        temp = stops_list[i]
+        stops_list[i] = stops_list[max_pos]
+        stops_list[max_pos] = temp
+
+    top_5 = lt.new_list()
+
+    limit = 5
+
+    if len(stops_list) < 5:
+        limit = len(stops_list)
+
+    for i in range(limit):
+
+        bus_stop_code = stops_list[i][0]
+        total_degree = stops_list[i][1]
+
+        stop_info = m.get(analyzer['stops'], bus_stop_code)
+
+        if stop_info is not None:
+
+            services_list = stop_info['services']
+
+            result_info = {
+                'BusStopCode': bus_stop_code,
+                'Description': stop_info['Description'],
+                'RoadName': stop_info['RoadName'],
+                'TotalDegree': total_degree,
+                'ServicesCount': lt.size(services_list)
+            }
+
+            lt.add_last(top_5, result_info)
+
+    return top_5
 
 def get_route_between_stops_dfs(analyzer, stop1, stop2):
     """
     Obtener la ruta entre dos parada usando dfs
     """
     # TODO: Obtener la ruta entre dos parada usando dfs
-    ...
+    graph = analyzer['connections']
+
+    search = dfs.dfs(graph, stop1)
+
+    if dfs.has_path_to(stop2, search):
+
+        path = dfs.path_to(stop2, search)
+
+        route = lt.new_list()
+
+        while not st.is_empty(path):
+
+            vertex = st.pop(path)
+
+            lt.add_last(route, vertex)
+
+        return route
+
+    return None
 
 def get_route_between_stops_bfs(analyzer, stop1, stop2):
     """
